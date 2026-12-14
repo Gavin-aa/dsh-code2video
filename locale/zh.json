@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "代码视频引擎",
+    "description": "用 Manim 或 Remotion 从代码渲染视频，抽出关键帧让模型真的能看见，用确定性检查给渲染打分，并逐帧对比两次渲染。",
+    "detail": "docs/DETAIL.md"
+  }
+}

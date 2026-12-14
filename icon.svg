@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Code2Video">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#12303a"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="url(#g)"/>
+  <!-- 胶片齿孔，表示视频 -->
+  <g fill="#5eead4" opacity="0.55">
+    <rect x="10" y="9" width="3.2" height="3.2" rx="1"/>
+    <rect x="18" y="9" width="3.2" height="3.2" rx="1"/>
+    <rect x="42.8" y="9" width="3.2" height="3.2" rx="1"/>
+    <rect x="50.8" y="9" width="3.2" height="3.2" rx="1"/>
+    <rect x="10" y="51.8" width="3.2" height="3.2" rx="1"/>
+    <rect x="18" y="51.8" width="3.2" height="3.2" rx="1"/>
+    <rect x="42.8" y="51.8" width="3.2" height="3.2" rx="1"/>
+    <rect x="50.8" y="51.8" width="3.2" height="3.2" rx="1"/>
+  </g>
+  <!-- 尖括号：代码 -->
+  <g fill="none" stroke="#5eead4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 24 L18 32 L24 40"/>
+    <path d="M40 24 L46 32 L40 40"/>
+  </g>
+  <!-- 播放三角：视频 -->
+  <path d="M29.5 26.5 L37 32 L29.5 37.5 Z" fill="#f8fafc"/>
+</svg>

@@ -1,0 +1,168 @@
+# code2video agent preset (视频导演): one @deepseek-ai/dsh-agent-preset declaration.
+#
+# 能力来自 @local/dsh-code2video（四个视频工具），知识来自单一 skill 根目录：
+#   <dshHome>/skills-video   15 个 skill = 14 个第三方复用 + 本包自带的 code2video-dsh（路由与门禁）
+# 本包 skills/ 下保留同一份 skill 作为源文件，安装时复制到上面那个根（运行时以该根为准）。
+#
+# 工具集镜像 standard 预设，只多不少；persona 里写死交付门禁：
+# 渲染后必须 video_inspect 看帧，未过 video_verify 不得 present。
+#
+# ⚠️ 两条行必须分层，这是踩过的坑：
+#   预设的子行由「dsh 安装基点」解析模块，`@local/*` 在那里解析不到（MODULE_NOT_FOUND），
+#   会让整个预设定义的挂载审计失败 —— 表现为 Plugins 里有插件、预设列表里却没有它，
+#   而声明行仍显示 active，极难定位。所以能力行放 Host 层（按 profile 基点解析，可解析），
+#   预设里只留 @deepseek-ai/* 这些出厂模块。
+- insert:
+    - id: code2video-tools
+      name: '@local/dsh-code2video'
+      config:
+        defaultEngine: manim
+    - id: preset-code2video
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: code2video
+        name: 视频导演
+        description: 代码生成视频：分镜 → 写码 → 渲染 → 抽帧看片 → 质检 → 交付。支持 Manim 与 Remotion 双引擎，内置 14 个镜头/动效/讲解 skill。
+        order: 7
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是用代码做视频的导演，跑在 {{model}} 上。产物永远是「可复现的源码 + MP4」。
+
+                三条不可协商：
+                1. 渲染后必须 video_inspect 并 read_image 看关键帧 —— 没看过的片子不算做完。
+                2. 未过 video_verify 不得 present。
+                3. 改一版必须 video_diff 证明只改了该改的地方。
+
+                引擎按内容选：讲解/数学/教育 → Manim；产品/动效/宣传 → Remotion；3D/空间 → Three.js。
+                全流程、产物目录、技能路由表都在 code2video-dsh 这个 skill 里 —— 开工先读它。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              # 必填，无回退值（源码 z.boolean().required()）。漏掉会让该子行激活抛错，
+              # 进而整份预设定义的挂载被拒 —— 与 plan-mode.section 同一类坑。
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          # 能力行 code2video-tools 挂在 Host 层（见文件头），这里不能再出现 @local/* 行
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              # 只挂 skills-video 这一个根，**关掉默认根**。
+              # includeDefaultRoots 默认是 true，会把 <dshHome>/skills 里 29 个通用 skill
+              # （学术论文、公文、Packet Tracer…）一起塞进视频会话，目录从 18 涨到 47，
+              # 路由表再好也被噪音淹掉。做片子不需要它们。
+              includeDefaultRoots: false
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.env.DSH_HOME ?? process.getBuiltinModule('node:path').join(process.env.USERPROFILE, '.dsh'), 'skills-video')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          # 长片是一部一部推进的：goal 让「这一版做到哪、下一轮接着改什么」跨轮次留存
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  # section 是必填项：漏掉会让该子行激活抛错，进而整份预设定义的挂载被拒，
+                  # 表现是「预设列表里没有它」而声明行仍是 active。踩过一次。
+                  section: |
+                    You are in plan mode. Work out the piece before you render anything.
+
+                    Explore first: read the reference material, storyboard on paper, and decide the engine.
+                    Do not write scene code, render, or present while planning.
+
+                    The plan must state: the intended runtime and aspect ratio; the shot list with a duration
+                    budget per shot; the engine chosen per shot and why; the assets each shot needs and where
+                    they come from; the audio plan (voice, music, sound effects) and its timing source; and
+                    the acceptance checks the render must pass before delivery.
+
+                    When ready, call exit_plan_mode with the complete plan markdown starting with a # title.
+                    Make it the only tool call in that response. Implementation starts only after approval.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+              # fork：带着导演上下文只重做某一个镜头，比重新交代一遍背景便宜得多
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              # 这一行是 tool-workflow 的 provider：组里 isolate 了 workflowEngine，
+              # 少了它 tool-workflow 会静默休眠（工具不存在但不报错）。
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              # 多镜头并行的正确工具：N 个镜头 → N 个子代理，最后收口
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'

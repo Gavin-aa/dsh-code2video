@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Code2Video engine",
+    "description": "Renders video from code with Manim or Remotion, extracts stills so the agent can actually look at the result, scores the render with deterministic quality checks, and diffs two renders frame by frame.",
+    "detail": "docs/DETAIL.md"
+  }
+}

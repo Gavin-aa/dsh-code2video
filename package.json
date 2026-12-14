@@ -1,0 +1,35 @@
+{
+  "name": "@local/dsh-code2video",
+  "version": "0.1.0",
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+  },
+  "private": true,
+  "type": "module",
+  "description": "Code-driven video for DeepSeek Harness: render with Manim or Remotion, then look at the result and check it before delivery.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "skills",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gavin-aa/dsh-code2video.git"
+  },
+  "homepage": "https://github.com/Gavin-aa/dsh-code2video#readme",
+  "license": "MIT"
+}
