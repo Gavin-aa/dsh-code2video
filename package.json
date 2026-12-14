@@ -4,7 +4,6 @@
   "engines": {
     "dsh": ">=0.3.0-rc.1 <0.4.0-0"
   },
-  "private": true,
   "type": "module",
   "description": "Code-driven video for DeepSeek Harness: render with Manim or Remotion, then look at the result and check it before delivery.",
   "exports": {
@@ -31,5 +30,8 @@
     "url": "https://github.com/Gavin-aa/dsh-code2video.git"
   },
   "homepage": "https://github.com/Gavin-aa/dsh-code2video#readme",
-  "license": "MIT"
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Gavin-aa/dsh-code2video/issues"
+  }
 }

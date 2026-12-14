@@ -46,7 +46,7 @@ video_diff    { a: "旧版.mp4", b: "新版.mp4", checkQuality: true }
 - **Remotion 的 TEMP 必须留在工作盘**。插件已强制把 TEMP/TMP 指到产物目录下的 `tmp/`；若手动跑 Remotion 而 TEMP 落在 `C:\Users\...\.dsh` 下，ffmpeg 会报 `Permission denied`。
 - **Renders 是同步的**。默认 900 秒上限，超出即超时。需要更长的渲染请用 shell 工具跑后台任务。
 - **Remotion 商业授权**：Remotion 的 license 不是 OSI 许可，公司规模超限需付费。要绕开可换 `revideo`(MIT) / `fframes`(MIT)，但那需要自己接引擎适配。
-- 随包 skill 中 `video-talkcraft` 与 `anything2explainer` 是 **PolyForm Noncommercial**，仅限个人非商用。
+- 预设指向的 `<dshHome>/skills-video` 根里，`video-talkcraft` 与 `anything2explainer` 是 **PolyForm Noncommercial**，仅限个人非商用——它们不随本仓库分发。
 
 ## 产物布局
 
